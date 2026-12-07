@@ -49,7 +49,7 @@ jobs:
           test "$(node -p "require('./packages/postgres-store/package.json').name")" = '@fiberlatch/postgres-store'
           test "$(node -p "require('./packages/postgres-store/package.json').version")" = "$INPUT_VERSION"
           gh api "repos/$GITHUB_REPOSITORY/commits/$INPUT_SHA/check-runs?per_page=100" > "$RUNNER_TEMP/checks.json"
-          node -e 'const c=require(process.argv[1]).check_runs; for(const n of ["validate (22)","validate (24)"]) { const a=c.filter(x=>x.name===n).sort((x,y)=>y.id-x.id); if(!a.length||a[0].conclusion!=="success") throw Error("Required check missing or failed: "+n); }' "$RUNNER_TEMP/checks.json"
+          node -e 'const c=require(process.argv[1]).check_runs; for(const n of ["validate (22)","validate (24)"]) { const a=c.filter(x=>x.name===n && x.app?.slug==="github-actions" && x.head_sha===process.env.INPUT_SHA).sort((x,y)=>y.id-x.id); if(!a.length||a[0].conclusion!=="success") throw Error("Required check missing or failed: "+n); }' "$RUNNER_TEMP/checks.json"
       - name: Refuse an existing version or ambiguous registry response
         shell: bash
         run: |
@@ -78,7 +78,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
+      - name: Confirm checkout identity
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
