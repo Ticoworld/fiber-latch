@@ -1,0 +1,95 @@
+name: Release access (disabled pending review)
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact package version
+        required: true
+        type: string
+      source_sha:
+        description: Full approved source commit SHA
+        required: true
+        type: string
+      confirmation:
+        description: Type RELEASE @fiberlatch/access 0.1.2 to confirm
+        required: true
+        type: string
+permissions:
+  contents: read
+  checks: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - name: Verify identity, approved tag, master ancestry and CI
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_SHA: ${{ inputs.source_sha }}
+          INPUT_CONFIRMATION: ${{ inputs.confirmation }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$INPUT_VERSION" = '0.1.2'
+          test "$INPUT_CONFIRMATION" = 'RELEASE @fiberlatch/access 0.1.2'
+          [[ "$INPUT_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$GITHUB_REF" = 'refs/tags/access-v0.1.2'
+          test "$GITHUB_SHA" = "$INPUT_SHA"
+          test "$(git rev-parse HEAD)" = "$INPUT_SHA"
+          test "$(git rev-parse 'access-v0.1.2^{commit}')" = "$INPUT_SHA"
+          git fetch origin master
+          git merge-base --is-ancestor "$INPUT_SHA" origin/master
+          test "$(node -p "require('./packages/access/package.json').name")" = '@fiberlatch/access'
+          test "$(node -p "require('./packages/access/package.json').version")" = "$INPUT_VERSION"
+          gh api "repos/$GITHUB_REPOSITORY/commits/$INPUT_SHA/check-runs?per_page=100" > "$RUNNER_TEMP/checks.json"
+          node -e 'const c=require(process.argv[1]).check_runs; for(const n of ["validate (22)","validate (24)"]) { const a=c.filter(x=>x.name===n).sort((x,y)=>y.id-x.id); if(!a.length||a[0].conclusion!=="success") throw Error("Required check missing or failed: "+n); }' "$RUNNER_TEMP/checks.json"
+      - name: Refuse an existing version or ambiguous registry response
+        shell: bash
+        run: |
+          set -euo pipefail
+          code=$(curl --silent --show-error --output "$RUNNER_TEMP/registry.json" --write-out '%{http_code}' 'https://registry.npmjs.org/@fiberlatch%2faccess/0.1.2')
+          test "$code" = 404
+      - run: npm install --global npm@11.7.0
+      - run: npm ci
+      - name: Verify package and clean consumers
+        run: |
+          npm run verify:access:package
+          npm run verify:access:example
+      - name: Pack candidate
+        run: npm pack --workspace @fiberlatch/access --pack-destination "$RUNNER_TEMP"
+  publish:
+    # Intentionally disabled until maintainer review, npm configuration and explicit release approval.
+    if: ${{ false }}
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - run: npm install --global npm@11.7.0
+      - run: npm ci
+      - name: Build fixed package
+        run: npm run build:access
+      - name: Recheck registry immediately before publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          code=$(curl --silent --show-error --output "$RUNNER_TEMP/registry-final.json" --write-out '%{http_code}' 'https://registry.npmjs.org/@fiberlatch%2faccess/0.1.2')
+          test "$code" = 404
+      - name: Publish fixed package once with npm Trusted Publishing
+        working-directory: packages/access
+        run: npm publish --access public
