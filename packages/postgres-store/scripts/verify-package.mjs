@@ -41,7 +41,7 @@ try {
   mkdirSync(consumer);
   const [packed] = JSON.parse(npm(['pack', '--json', '--pack-destination', packDir], packageDir));
   assert.equal(packed.name, '@fiberlatch/postgres-store');
-  assert.equal(packed.version, '0.1.0');
+  assert.equal(packed.version, '0.1.1');
   const archive = path.join(packDir, packed.filename);
   within(packDir, archive);
   const expected = ['LICENSE', 'README.md', 'dist/index.d.ts', 'dist/index.js', 'package.json', 'sql/001_access_receipts.sql'];
@@ -57,7 +57,7 @@ try {
   assert(!lstatSync(installed).isSymbolicLink(), 'Tarball must not resolve through a workspace link');
   const metadata = JSON.parse(readFileSync(path.join(installed, 'package.json'), 'utf8'));
   assert.deepEqual(metadata.dependencies ?? {}, {});
-  assert.deepEqual(metadata.peerDependencies, { '@fiberlatch/access': '0.1.1' });
+  assert.deepEqual(metadata.peerDependencies, { '@fiberlatch/access': '^0.1.1' });
   const lock = JSON.parse(readFileSync(path.join(consumer, 'package-lock.json'), 'utf8'));
   assert.deepEqual(Object.keys(lock.packages).filter(key => key).sort(), [
     'node_modules/@fiberlatch/access', 'node_modules/@fiberlatch/postgres-store',
