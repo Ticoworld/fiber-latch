@@ -36,6 +36,8 @@ node examples/paid-reports/fiber-cli.mjs submit example-key weather
 
 Re-run `reconcile` when notification delivery is interrupted. It checks chain, node identity and version, invoice address and hash, currency, native asset, exact amount, payee, and final status. RPC or binding errors fail closed. Use a distinct node, database and signing key per network. The same source accepts both profile types and derives different receipt issuer and audience values. The database binds to the deployment's network, genesis, merchant and key. The operator demonstration uses one order at a time and deterministic report content.
 
+When connecting two operator-controlled nodes, persist the complete Fiber multiaddress including `/p2p/<peer-id>`. A bare `/ip4/<address>/tcp/8228` connection can appear connected while Fiber cannot save the peer identity for route gossip. The resulting channel may reach `ChannelReady` while a payment dry-run reports zero outbound liquidity.
+
 ## Recorded testnet evidence
 
 On 17 December 2026, separate merchant and payer Fiber 0.9.0-rc3 processes connected on CKB testnet. A fresh fixed-amount invoice first returned `awaiting_paid_invoice`. A direct-channel dry run quoted no fee. A single 1 CKB testnet payment reported payer `Success` and merchant `Paid`. Payment hash `0xb99f413375771d867daa00009ab28c73a267cf675d7cbbee6c5c2e8ee437f38e`.
