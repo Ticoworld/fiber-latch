@@ -37,6 +37,17 @@ function expectValidationFailure(input: unknown): AccessReceiptValidationError {
 }
 
 describe("buildAccessReceiptClaims", () => {
+  it("rejects oversized array values in scalar claims without validating their elements", () => {
+    const value = Array.from({ length: 10_000 }, () => ({ unexpected: true }));
+    const error = expectValidationFailure(invalidInput({ sub: value }));
+    expect(error.issues.length).toBe(1);
+    expect(error.issues[0].path).toEqual(["sub"]);
+  });
+
+  it("strips unrelated array-valued claims without parsing their contents", () => {
+    const value = Array.from({ length: 10_000 }, () => ({ unexpected: true }));
+    expect(buildAccessReceiptClaims(invalidInput({ extra: value }) as BuildAccessReceiptClaimsInput)).toEqual(validInput);
+  });
   it("builds a canonical single-redemption claim object with every required member", () => {
     const claims = buildAccessReceiptClaims(validInput);
 

@@ -18,10 +18,10 @@ The unreleased recovery helper, `admitPostgresOperation`, is available when
 building from source. Existing installations can keep using the receipt-store
 factory and schema.
 
-The `0.1.0` candidate is not published yet. After an approved public release:
+Version `0.1.1` is a release candidate. After approval and publication:
 
 ```sh
-npm install @fiberlatch/access@0.1.1 @fiberlatch/postgres-store@0.1.0
+npm install @fiberlatch/access@0.1.2 @fiberlatch/postgres-store@0.1.1
 ```
 
 For local review, install the packed `.tgz` instead of the second package name.
@@ -33,8 +33,8 @@ run a PostgreSQL version maintained by your database provider. Acceptance covers
 the recorded Neon server and integration executors, not every PostgreSQL release.
 
 The store has no runtime driver dependency. Install/configure `pg`, Neon, or
-another compatible executor in the host when needed. `@fiberlatch/access@0.1.1`
-is the sole peer dependency and owns claims, crypto, bindings, redemption
+another compatible executor in the host when needed. `@fiberlatch/access` versions `>=0.1.1 <0.2.0`
+are the supported peer dependency. Access owns claims, crypto, bindings, redemption
 orchestration, and typed outcomes.
 
 ## Admit a recoverable operation

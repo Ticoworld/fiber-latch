@@ -28,7 +28,8 @@ describe("createAccessReceiptSigner", () => {
   it("creates a signer and emits the approved compact JWT profile", async () => {
     const keyPair = await generateTestKeyPair("signer-key-01");
     const signer = await createAccessReceiptSigner({ privateKey: keyPair.privateJwk });
-    const token = await signer(validClaims());
+    const claims = validClaims();
+    const token = await signer(claims);
 
     expect(token.split(".")).toHaveLength(3);
     expect(decodeProtectedHeader(token)).toEqual({
@@ -36,7 +37,7 @@ describe("createAccessReceiptSigner", () => {
       typ: "JWT",
       kid: "signer-key-01",
     });
-    expect(decodeJwt(token)).toEqual(validClaims());
+    expect(decodeJwt(token)).toEqual(claims);
   });
 
   it("preserves string and null payment_ref values in the signed payload", async () => {
