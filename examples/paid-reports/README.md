@@ -1,5 +1,7 @@
 # FL03 recoverable paid reports
 
+For actual settlement and the operator quickstart, see the [FL05 Fiber testnet guide](../../docs/fl05-fiber-testnet.md).
+
 This merchant-owned example sells three prepaid report jobs. It compares authenticated PostgreSQL rows with FiberLatch Access 0.1.1 and PostgreSQL Store 0.1.0, built from the checked-out source. Both paths use the same purchase, job and result contract.
 
 ## Reproduce
