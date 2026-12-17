@@ -113,4 +113,5 @@ jobs:
           }
           JS
       - run: node examples/paid-reports/acceptance.mjs
+      - run: node --test examples/paid-reports/fiber.test.mjs
       - run: node examples/archive-exports/acceptance.mjs
