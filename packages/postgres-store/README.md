@@ -14,6 +14,10 @@ entitlements, deliver receipts, or decide the final protected response.
 
 ## Install
 
+The unreleased recovery helper, `admitPostgresOperation`, is available when
+building from source. Existing installations can keep using the receipt-store
+factory and schema.
+
 The `0.1.0` candidate is not published yet. After an approved public release:
 
 ```sh
@@ -32,6 +36,30 @@ The store has no runtime driver dependency. Install/configure `pg`, Neon, or
 another compatible executor in the host when needed. `@fiberlatch/access@0.1.1`
 is the sole peer dependency and owns claims, crypto, bindings, redemption
 orchestration, and typed outcomes.
+
+## Admit a recoverable operation
+
+Use `admitPostgresOperation({ connect, fingerprint, lockGrant, findOperation,
+consume, insertOperation })` with `connect: () => pool.connect()` to provide a
+checked-out transaction client. It accepts either a plain SQL debit or the
+existing receipt store bound to that client. Use the same lock for every
+competing mutation of the authoritative grant. Keep a unique, scoped retry key
+in the operation table and persist the canonical input fingerprint with it.
+
+- `lockGrant` authenticates the request's scope against merchant state and
+  locks that grant. The host supplies the already-authenticated principal.
+- `findOperation` looks up the scoped retry key and enforces the replay policy.
+  Return `null` for a new operation and throw to deny an unauthorized replay.
+- `consume` enforces new-work rules and debits exactly one operation. Throw on
+  denial or database failure.
+- `insertOperation` persists the operation and returns its durable reference.
+
+The helper returns `{ status: "created" | "replayed", operation }` after commit
+and raises `PostgresOperationConflictError` for an authorized retry with
+different inputs. After `PostgresOperationCommitUnknownError`, recover with the
+same scope, retry key and fingerprint. The helper discards that connection and
+leaves the retry decision to the caller. Keep external work outside these
+callbacks and dispatch it only from a committed operation.
 
 ## Case A: a new application
 
