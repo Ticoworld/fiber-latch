@@ -4,10 +4,16 @@ import { readFileSync } from 'node:fs';
 import * as companion from '@fiberlatch/postgres-store';
 import { redeemAccessReceipt } from '@fiberlatch/access';
 
-assert.deepEqual(Object.keys(companion), ['createPostgresAccessReceiptStore']);
+assert.deepEqual(Object.keys(companion), [
+  'PostgresOperationCommitUnknownError',
+  'PostgresOperationConflictError',
+  'admitPostgresOperation',
+  'createPostgresAccessReceiptStore',
+]);
 const require = createRequire(import.meta.url);
-assert.equal(require('@fiberlatch/postgres-store').createPostgresAccessReceiptStore,
-  companion.createPostgresAccessReceiptStore);
+for (const name of Object.keys(companion)) {
+  assert.equal(require('@fiberlatch/postgres-store')[name], companion[name]);
+}
 assert.throws(() => require.resolve('@fiberlatch/postgres-store/dist/index.js'),
   { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' });
 const schema = readFileSync(new URL(import.meta.resolve(

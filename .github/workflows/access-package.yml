@@ -6,6 +6,8 @@ on:
       - "packages/access/**"
       - "packages/postgres-store/**"
       - "examples/paid-resource/**"
+      - "examples/paid-reports/**"
+      - "examples/archive-exports/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/access-package.yml"
@@ -65,3 +67,50 @@ jobs:
         run: |
           node packages/access/node_modules/publint/src/cli.js run --strict packages/postgres-store
           npx --no-install attw --pack packages/postgres-store --profile esm-only --entrypoints .
+
+  recovery:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.3
+        env:
+          POSTGRES_PASSWORD: recovery-fixture
+          POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: recovery-fixture
+      PGPORT: "5432"
+      FL03_DATABASE_URL: postgres://postgres:recovery-fixture@127.0.0.1:5432/paid_reports
+      FL04_DATABASE_URL: postgres://postgres:recovery-fixture@127.0.0.1:5432/archive_exports
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:access
+      - run: npm run build --workspace @fiberlatch/postgres-store
+      - name: Create disposable fixture databases
+        run: |
+          node --input-type=module <<'JS'
+          import pg from 'pg';
+          const client = new pg.Client({ database: 'postgres' });
+          await client.connect();
+          try {
+            await client.query('CREATE DATABASE paid_reports');
+            await client.query('CREATE DATABASE archive_exports');
+          } finally {
+            await client.end();
+          }
+          JS
+      - run: node examples/paid-reports/acceptance.mjs
+      - run: node examples/archive-exports/acceptance.mjs

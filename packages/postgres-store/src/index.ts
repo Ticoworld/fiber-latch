@@ -10,6 +10,82 @@ export type PostgresQueryExecutor = (
   parameters: readonly (string | number | null)[],
 ) => Promise<{ readonly rows: readonly unknown[] }>;
 
+export interface PostgresOperationClient {
+  query(sql: string): Promise<{ readonly command: string }>;
+  release(destroy?: boolean): void;
+}
+
+export interface PostgresOperationAdmission<Client extends PostgresOperationClient, Grant, Operation> {
+  readonly connect: () => Promise<Client>;
+  readonly fingerprint: string;
+  /** Authorize the principal and acquire a stable lock for this grant and all competing uses. */
+  readonly lockGrant: (client: NoInfer<Client>) => Promise<Grant>;
+  /** Read the scoped retry key and enforce the host's replay policy after acquiring the lock. */
+  readonly findOperation: (
+    client: NoInfer<Client>, grant: NoInfer<Grant>,
+  ) => Promise<{ readonly fingerprint: string; readonly operation: Operation } | null>;
+  /** Enforce new-work policy and debit, or throw. */
+  readonly consume: (client: NoInfer<Client>, grant: NoInfer<Grant>) => Promise<void>;
+  /** Insert the durable operation with its scoped retry key and fingerprint, or throw. */
+  readonly insertOperation: (client: NoInfer<Client>, grant: NoInfer<Grant>) => Promise<Operation>;
+}
+
+export class PostgresOperationConflictError extends Error {
+  constructor() {
+    super("The retry key was already used with different inputs.");
+    this.name = "PostgresOperationConflictError";
+  }
+}
+
+export class PostgresOperationCommitUnknownError extends Error {
+  constructor(cause: unknown) {
+    super("Operation commit outcome is unknown. Recover using the original retry key.", { cause });
+    this.name = "PostgresOperationCommitUnknownError";
+  }
+}
+
+/** Atomically debit and persist a new operation, or recover an authorized matching retry. */
+export async function admitPostgresOperation<Client extends PostgresOperationClient, Grant, Operation>(
+  input: PostgresOperationAdmission<Client, Grant, Operation>,
+): Promise<{ readonly status: "created" | "replayed"; readonly operation: Operation }> {
+  const client = await input.connect();
+  let reusable = false;
+  try {
+    await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+    let result: { status: "created" | "replayed"; operation: Operation };
+    try {
+      const grant = await input.lockGrant(client);
+      const existing = await input.findOperation(client, grant);
+      if (existing) {
+        if (existing.fingerprint !== input.fingerprint) throw new PostgresOperationConflictError();
+        result = { status: "replayed", operation: existing.operation };
+      } else {
+        await input.consume(client, grant);
+        result = { status: "created", operation: await input.insertOperation(client, grant) };
+      }
+    } catch (error) {
+      try {
+        reusable = (await client.query("ROLLBACK")).command === "ROLLBACK";
+      } catch {
+        // Discard the connection while preserving the original error.
+      }
+      throw error;
+    }
+
+    let command: string;
+    try {
+      ({ command } = await client.query("COMMIT"));
+    } catch (cause) {
+      throw new PostgresOperationCommitUnknownError(cause);
+    }
+    if (command !== "COMMIT") throw new Error("PostgreSQL did not commit the operation.");
+    reusable = true;
+    return result;
+  } finally {
+    client.release(!reusable);
+  }
+}
+
 // MATERIALIZED forces the row lock before the decision's wall-clock checks.
 // The lock and guarded update belong to ONE statement/host transaction.
 const consumeSql = `
