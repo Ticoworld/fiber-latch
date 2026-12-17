@@ -1,0 +1,101 @@
+name: Release postgres-store (disabled pending review)
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact package version
+        required: true
+        type: string
+      source_sha:
+        description: Full approved source commit SHA
+        required: true
+        type: string
+      confirmation:
+        description: Type RELEASE @fiberlatch/postgres-store 0.1.1 to confirm
+        required: true
+        type: string
+permissions:
+  contents: read
+  checks: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - name: Verify identity, approved tag, master ancestry and CI
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_SHA: ${{ inputs.source_sha }}
+          INPUT_CONFIRMATION: ${{ inputs.confirmation }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$INPUT_VERSION" = '0.1.1'
+          test "$INPUT_CONFIRMATION" = 'RELEASE @fiberlatch/postgres-store 0.1.1'
+          [[ "$INPUT_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$GITHUB_REF" = 'refs/tags/postgres-store-v0.1.1'
+          test "$GITHUB_SHA" = "$INPUT_SHA"
+          test "$(git rev-parse HEAD)" = "$INPUT_SHA"
+          test "$(git rev-parse 'postgres-store-v0.1.1^{commit}')" = "$INPUT_SHA"
+          git fetch origin master
+          git merge-base --is-ancestor "$INPUT_SHA" origin/master
+          test "$(node -p "require('./packages/postgres-store/package.json').name")" = '@fiberlatch/postgres-store'
+          test "$(node -p "require('./packages/postgres-store/package.json').version")" = "$INPUT_VERSION"
+          gh api "repos/$GITHUB_REPOSITORY/commits/$INPUT_SHA/check-runs?per_page=100" > "$RUNNER_TEMP/checks.json"
+          node -e 'const c=require(process.argv[1]).check_runs; for(const n of ["validate (22)","validate (24)"]) { const a=c.filter(x=>x.name===n && x.app?.slug==="github-actions" && x.head_sha===process.env.INPUT_SHA).sort((x,y)=>y.id-x.id); if(!a.length||a[0].conclusion!=="success") throw Error("Required check missing or failed: "+n); }' "$RUNNER_TEMP/checks.json"
+      - name: Refuse an existing version or ambiguous registry response
+        shell: bash
+        run: |
+          set -euo pipefail
+          code=$(curl --silent --show-error --output "$RUNNER_TEMP/registry.json" --write-out '%{http_code}' 'https://registry.npmjs.org/@fiberlatch%2fpostgres-store/0.1.1')
+          test "$code" = 404
+      - run: npm install --global npm@11.7.0
+      - run: npm ci
+      - name: Verify package and clean consumers
+        run: |
+          npm run check --workspace @fiberlatch/postgres-store
+          npm run build --workspace @fiberlatch/postgres-store
+          npm test --workspace @fiberlatch/postgres-store
+          node packages/access/node_modules/publint/src/cli.js run --strict packages/postgres-store
+          npx --no-install attw --pack packages/postgres-store --profile esm-only --entrypoints .
+      - name: Pack candidate
+        run: npm pack --workspace @fiberlatch/postgres-store --pack-destination "$RUNNER_TEMP"
+  publish:
+    # Intentionally disabled until maintainer review, npm configuration and explicit release approval.
+    if: ${{ false }}
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Confirm checkout identity
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - run: npm install --global npm@11.7.0
+      - run: npm ci
+      - name: Build fixed package
+        run: npm run build --workspace @fiberlatch/postgres-store
+      - name: Recheck registry immediately before publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          code=$(curl --silent --show-error --output "$RUNNER_TEMP/registry-final.json" --write-out '%{http_code}' 'https://registry.npmjs.org/@fiberlatch%2fpostgres-store/0.1.1')
+          test "$code" = 404
+      - name: Publish fixed package once with npm Trusted Publishing
+        working-directory: packages/postgres-store
+        run: npm publish --access public
