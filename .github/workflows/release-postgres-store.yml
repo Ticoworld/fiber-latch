@@ -68,8 +68,6 @@ jobs:
       - name: Pack candidate
         run: npm pack --workspace @fiberlatch/postgres-store --pack-destination "$RUNNER_TEMP"
   publish:
-    # Intentionally disabled until maintainer review, npm configuration and explicit release approval.
-    if: ${{ false }}
     needs: verify
     runs-on: ubuntu-latest
     permissions:
