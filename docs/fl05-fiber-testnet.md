@@ -48,6 +48,6 @@ The operator run reused a funded testnet channel from stopped FiberFlow nodes an
 
 ## Release and distribution status
 
-The npm registry reports Access 0.1.1 and PostgreSQL Store 0.1.0 as latest. PR #5 merged both Trusted Publishing definitions with their publish jobs disabled. npm package-owner access is needed to confirm both publisher records before activating the release workflows. [Publishing PR](https://github.com/Ticoworld/fiber-latch/pull/5) · [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers)
+The source release candidates are Access 0.1.2 and PostgreSQL Store 0.2.0. The public registry remains at Access 0.1.1 and PostgreSQL Store 0.1.0. PR #5 merged both Trusted Publishing definitions with their publish jobs disabled. npm package-owner access is needed to confirm both publisher records before activating the release workflows. [Publishing PR](https://github.com/Ticoworld/fiber-latch/pull/5) · [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers)
 
 The standalone FiberGate example at `bc214a4` passed 21 tests on Node 22.14.0 and PostgreSQL 18.3, including its signed-webhook fixture, duplicate delivery, interrupted fulfillment transaction and reload. Public distribution and live FiberGate settlement remain pending. [Standalone FiberGate repository](https://github.com/Ticoworld/fiberlatch-fibergate-paid-content)

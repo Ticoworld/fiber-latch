@@ -18,10 +18,10 @@ The unreleased recovery helper, `admitPostgresOperation`, is available when
 building from source. Existing installations can keep using the receipt-store
 factory and schema.
 
-Version `0.1.1` is a release candidate. After approval and publication:
+Version `0.2.0` is a release candidate. After approval and publication:
 
 ```sh
-npm install @fiberlatch/access@0.1.2 @fiberlatch/postgres-store@0.1.1
+npm install @fiberlatch/access@0.1.2 @fiberlatch/postgres-store@0.2.0
 ```
 
 For local review, install the packed `.tgz` instead of the second package name.
