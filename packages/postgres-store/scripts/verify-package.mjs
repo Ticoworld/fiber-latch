@@ -43,6 +43,9 @@ try {
   assert.equal(packed.name, '@fiberlatch/postgres-store');
   assert.equal(packed.version, '0.2.0');
   const archive = path.join(packDir, packed.filename);
+  const accessDir = path.join(packageDir, '..', 'access');
+  const [packedAccess] = JSON.parse(npm(['pack', '--json', '--pack-destination', packDir], accessDir));
+  const accessArchive = path.join(packDir, packedAccess.filename);
   within(packDir, archive);
   const expected = ['LICENSE', 'README.md', 'dist/index.d.ts', 'dist/index.js', 'package.json', 'sql/001_access_receipts.sql'];
   const actual = run('tar', ['-tzf', archive], packDir).trim().split(/\r?\n/)
@@ -52,7 +55,7 @@ try {
   console.log(`PACK: PASS (${actual.join(', ')}); SHA256 ${hash}`);
 
   writeFileSync(path.join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
-  npm(['install', '--ignore-scripts', '--no-audit', '--no-fund', archive, '@fiberlatch/access@0.1.2'], consumer);
+  npm(['install', '--ignore-scripts', '--no-audit', '--no-fund', archive, accessArchive], consumer);
   const installed = path.join(consumer, 'node_modules', '@fiberlatch', 'postgres-store');
   assert(!lstatSync(installed).isSymbolicLink(), 'Tarball must not resolve through a workspace link');
   const metadata = JSON.parse(readFileSync(path.join(installed, 'package.json'), 'utf8'));
