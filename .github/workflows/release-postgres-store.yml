@@ -88,7 +88,9 @@ jobs:
       - run: npm install --global npm@11.7.0
       - run: npm ci
       - name: Build fixed package
-        run: npm run build --workspace @fiberlatch/postgres-store
+        run: |
+          npm run build:access
+          npm run build --workspace @fiberlatch/postgres-store
       - name: Recheck registry immediately before publication
         shell: bash
         run: |
