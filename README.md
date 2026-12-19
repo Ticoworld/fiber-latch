@@ -198,6 +198,8 @@ They are not required to install or use the package.
 - [Package verification guide](docs/fiberlatch-access-verification.md)
 - [FL03 and FL04 recovery benchmarks and reproduction](docs/fl03-fl04-recovery.md)
 - [FL06 production qualification](docs/fl06-production-qualification.md)
+- [Deployment roadmap and no-spend FL07 plan](docs/roadmap.md)
+- [FL07 mainnet deployment plan](docs/fl07-mainnet-deployment-plan.md)
 - [Final/pre-final delivery report](docs/fiberlatch-access-final-report.md)
 - [Grant ledger](docs/fiberlatch-access-grant-ledger.md)
 - [Access specifications](docs/fiberlatch-access-scope.md)

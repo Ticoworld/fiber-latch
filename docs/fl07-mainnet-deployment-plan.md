@@ -2,9 +2,9 @@
 
 ## Selected configuration
 
-Use one dedicated Linux VM for the Fiber merchant node and the paid-resource service. Use a separate managed or isolated PostgreSQL database with point-in-time backups. Keep the Fiber RPC bound to loopback or a private network. Expose only the paid HTTP service through a TLS reverse proxy. Allow Fiber P2P TCP ingress on the configured port and record full peer multiaddresses including `/p2p/<peer-id>`.
+Preparation uses the existing local FiberFlow merchant and payer infrastructure. No new VM, database service, LSP or monitoring subscription is required before approval. For the eventual pilot, a dedicated Linux VM remains the preferred production configuration. Keep Fiber RPC bound to loopback or a private network. Expose only the paid HTTP service through a TLS reverse proxy. Allow Fiber P2P TCP ingress on the configured port and record full peer multiaddresses including `/p2p/<peer-id>`.
 
-DigitalOcean Basic 2 vCPU, 4 GiB, 80 GiB is the cost-effective reference option at $24/month with 4,000 GiB transfer. It is sufficient for the small invited-buyer pilot, with a separate database backup target. The Fiber documentation recommends a native node when persistent storage and inbound channels are required. [DigitalOcean pricing](https://www.digitalocean.com/pricing/droplets) · [Fiber run-a-node guide](https://www.fiber.world/docs/quick-start/run-a-node)
+DigitalOcean Basic 2 vCPU, 4 GiB, 80 GiB remains a fallback production option at $24/month with 4,000 GiB transfer. It is not part of the no-spend preparation budget. The Fiber documentation recommends a native node when persistent storage and inbound channels are required. [DigitalOcean pricing](https://www.digitalocean.com/pricing/droplets) · [Fiber run-a-node guide](https://www.fiber.world/docs/quick-start/run-a-node)
 
 ## 90-day budget
 
@@ -14,14 +14,13 @@ The CKB conversion uses $0.001392 per CKB observed on 19 December 2026. Crypto p
 |---|---:|---:|---|
 | Mainnet Fiber channel funding | 1,000 CKB | $1.39 | Recoverable channel capital |
 | Maximum unsettled customer exposure | 1,000 CKB | $1.39 | Recoverable risk limit, held separately |
-| VM, 3 months | — | $72.00 | Operating expense |
-| VM backups, 3 months at 20% planning allowance | — | $14.40 | Operating expense |
-| Database backup/object storage and transfer allowance | — | $5.00 | Operating expense |
-| Domain/TLS/monitoring allowance | — | $5.00 | Operating expense |
+| Existing local infrastructure for preparation | — | $0.00 | Operating expense |
+| VM, backups, database storage and monitoring | — | $0.00 now | Deferred until pilot approval |
 | CKB transaction and channel-close reserve | 5,000 CKB | $6.96 | Operating reserve |
-| **Recommended approval ceiling** | **7,000 CKB plus $96.40 cash** | **$106.14 equivalent** | **Capital plus operating ceiling** |
+| **Preparation budget** | **0 CKB plus $0 cash** | **$0.00** | **No-spend preparation ceiling** |
+| **Pilot capital ceiling** | **7,000 CKB** | **Refresh conversion before funding** | **Recoverable capital and reserve only** |
 
-The 1,000 CKB channel allocation and 5,000 CKB transaction reserve are not expected to be spent in full. The $96.40 cash ceiling covers three months of hosting and the small backup and monitoring allowances. Keep the 1,000 CKB customer-exposure limit separate from the merchant's operating wallet. Do not accept a purchase when the exposure limit, route liquidity, settlement visibility or reconciliation worker is unavailable.
+The 1,000 CKB channel allocation and 5,000 CKB transaction reserve are not expected to be spent in full. Keep the 1,000 CKB customer-exposure limit separate from the merchant's operating wallet. Do not accept a purchase when the exposure limit, route liquidity, settlement visibility or reconciliation worker is unavailable.
 
 ## Provisioning and isolation
 
