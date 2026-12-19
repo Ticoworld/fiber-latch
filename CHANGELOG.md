@@ -9,6 +9,10 @@ All entries describe what was proven or changed in each phase. Proof boundaries 
 - `@fiberlatch/access@0.1.2` updates Zod from 4.4.3 to 4.6.7 for GHSA-mrhx-c7xc-m3w5. Public APIs and receipt schema remain unchanged.
 - `@fiberlatch/postgres-store@0.1.1` widens its Access peer from exactly 0.1.1 to ^0.1.1 to allow the security patch. Store implementation and SQL are unchanged. Publish and qualify both packages together after approval.
 
+## Proposed release
+
+- `@fiberlatch/postgres-store@0.2.0` adds the public `admitPostgresOperation` helper and typed commit-ambiguity and retry-conflict errors. It preserves the existing `AccessReceiptStore` factory, SQL schema and backward-compatible callers. Publish it with `@fiberlatch/access@0.1.2` after the normal packed-consumer and CI checks.
+
 ---
 
 ## @fiberlatch/postgres-store@0.1.0 - 2026-10-09
