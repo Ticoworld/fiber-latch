@@ -1,7 +1,8 @@
 # Maintainer release process
 
-This is a future release plan, not an enabled publishing workflow. This change
-adds no publishing trigger, npm credential secret, or OIDC publishing job.
+The repository contains manual Trusted Publishing workflows with their publish
+jobs disabled. No npm credential secret, release tag or OIDC publication has
+been created.
 Do not republish `@fiberlatch/access@0.1.1` or
 `@fiberlatch/postgres-store@0.1.0`, move their source tags, or rewrite their history.
 The PostgreSQL 0.1.0 tag remains at `2dd6c51d84e8642c5b6500ce3e583e6417a9ff0f`.
@@ -25,14 +26,14 @@ necessary; record the reason and restore protection afterward.
 
 ## Independent package identity
 
-| Package | Workspace | Source tag | Proposed future workflow |
+| Package | Workspace | Source tag | Workflow | Candidate version |
 | --- | --- | --- | --- |
-| `@fiberlatch/access` | `packages/access` | `access-vX.Y.Z` | `release-access.yml` |
-| `@fiberlatch/postgres-store` | `packages/postgres-store` | `postgres-store-vX.Y.Z` | `release-postgres-store.yml` |
+| `@fiberlatch/access` | `packages/access` | `access-v0.1.2` | `release-access.yml` | `0.1.2` |
+| `@fiberlatch/postgres-store` | `packages/postgres-store` | `postgres-store-v0.2.0` | `release-postgres-store.yml` | `0.2.0` |
 
 Prefer two small fixed-package workflows over a selectable workspace publisher.
 Each releases only its own approved version; neither bumps or releases the other.
-The filenames above are reserved design choices, not files that currently exist.
+Both workflow files exist on the release-preparation branch. The publish jobs remain disabled.
 Historical tags remain unchanged.
 
 ## Future Trusted Publishing setup
