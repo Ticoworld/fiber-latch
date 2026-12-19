@@ -34,4 +34,4 @@ const store = companion.createPostgresAccessReceiptStore(async (sql, parameters)
 assert.deepEqual(await store.consume(command), { outcome: 'receipt_missing' });
 assert.equal(calls, 1);
 assert.equal(typeof redeemAccessReceipt, 'function');
-console.log('CLEAN RUNTIME: PASS (published access 0.1.1; ESM/synchronous require; exports; SQL resource; bound query)');
+console.log('CLEAN RUNTIME: PASS (published access 0.1.2; ESM/synchronous require; exports; SQL resource; bound query)');
