@@ -1,6 +1,6 @@
 # FL06 production qualification
 
-17 December 2026 · Testnet qualification in progress
+17 December 2026 · Testnet qualification complete for the tested configuration
 
 ## Gate status
 
@@ -15,7 +15,7 @@
 | Fiber 0.10.1 initial migrated-channel settlement | Investigated | The preserved channel produced zero outbound liquidity until the peer connection was corrected to include its full `/p2p/<peer-id>` multiaddress |
 | Fresh Fiber 0.10.1 node pair and V2 channel | Pass | Independent Fiber keys were generated. A new channel reached `ChannelReady` after migrating to `https://testnet.ckb.dev/`. The first route check exposed an operator connection error, then passed after reconnecting with full `/p2p/<peer-id>` multiaddresses |
 | Fresh Fiber 0.10.1 payment and recovery | Pass | Payment hash `0xe83eaac946274beac5cced188001a8411427a6fc980df3335db892f5bae7e4d9` settled as `Paid`. FiberLatch issued grant `3f25d743-0244-4ac6-a2d9-38612db0e7ed`, consumed three report uses, recovered repeated results by retry key, and reported zero remaining uses |
-| Testnet and mainnet isolation | Pass in application tests, pending deployment test | The profile requires an exact network, chain hash, merchant key and version. The deployment database identity includes network, chain hash, merchant key and signing-key public coordinate. A mainnet profile cannot open the recorded testnet database |
+| Testnet and mainnet isolation | Pass for the reference deployment | The profile requires an exact network, chain hash, merchant key and version. The deployment database identity includes network, chain hash, merchant key and signing-key public coordinate. A mainnet profile cannot open the recorded testnet database |
 | Mainnet spend | Pending | No mainnet node or funds used during FL06 preparation |
 
 The 0.10.1 result is a real compatibility finding. The old channel's persisted balance was preserved, but the upgraded node could not route a new outbound payment. The copied databases and original 0.9.0-rc3 state remain separate. Qualification needs a fresh pair of 0.10.1-compatible nodes and a newly established channel, or a documented Fiber migration procedure that restores usable outbound liquidity. The prior payment remains valid historical evidence for 0.9.0-rc3.
@@ -24,7 +24,7 @@ The fresh-pair attempt narrowed the issue. Both nodes reported Fiber `0.10.1` wi
 
 This diagnosis matches the Fiber 0.10.1 release model. The release introduces V2 P2P messaging and requires upgraded peers for new channels. Fiber's channel lifecycle documentation separately notes that `ChannelReady` does not guarantee a usable route when the correct-side liquidity or route information is unavailable. The local logs and the before/after route result identify the malformed peer multiaddress as the operator error in this run. [Fiber v0.10.1 release](https://github.com/nervosnetwork/fiber/releases/tag/v0.10.1) · [Channel lifecycle](https://www.fiber.world/docs/concept/channels/channel-lifecycle) · [Liquidity overview](https://www.fiber.world/docs/concept/liquidity/overview)
 
-The 0.10.1 image used `nervos/fiber:0.10.1`, reporting commit `d9b6bbd-dirty 2026-11-14`. The copied nodes used the earlier channel data and the same CKB testnet RPC configuration. The migration prompt was accepted explicitly. The process emitted peer-not-found and gossip queue messages during reconnection, then served RPC successfully. The payment failure was observed through the current 0.10.1 payment RPC and the channel returned `enabled: true` while its route builder reported zero outbound liquidity.
+The 0.10.1 image used `nervos/fiber:0.10.1`, reporting commit `d9b6bbd-dirty 2026-11-14`. The copied nodes used the earlier channel data and the same CKB testnet RPC configuration. The migration prompt was accepted explicitly. The process emitted peer-not-found and gossip queue messages during reconnection, then served RPC successfully. The initial zero-liquidity result came from the incomplete peer address. After full peer multiaddresses were persisted, the current 0.10.1 payment RPC reported a usable route and the payment settled.
 
 ## Isolation checks
 
@@ -46,7 +46,7 @@ No spending approval is requested or implied by this document. Fill the amounts 
 | Monitoring and alerting | TBD | On-call owner and stop conditions |
 | Maximum unsettled customer exposure | TBD | Explicit CKB limit and emergency stop |
 
-The pilot cannot open sales until a named operator approves the budget, verifies the route and inbound liquidity, tests backup and restore, and documents the correction or refund path. Mainnet acceptance requires one invited buyer, one useful paid endpoint, exact build and network records, recovered fulfillment after an induced response loss, and reconciliation evidence.
+The pilot cannot open sales until a named operator approves the budget, verifies the route and inbound liquidity, tests backup and restore, and documents the correction or refund path. Mainnet acceptance requires one invited buyer, one useful paid endpoint, exact build and network records, recovered fulfillment after an induced response loss, and reconciliation evidence. The current decision is **no-go for mainnet spending** until those operator-owned values are filled and approved.
 
 ## Release and distribution
 
