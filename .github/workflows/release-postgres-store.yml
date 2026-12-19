@@ -60,6 +60,7 @@ jobs:
       - run: npm ci
       - name: Verify package and clean consumers
         run: |
+          npm run build:access
           npm run check --workspace @fiberlatch/postgres-store
           npm run build --workspace @fiberlatch/postgres-store
           npm test --workspace @fiberlatch/postgres-store
