@@ -94,7 +94,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          code=$(curl --silent --show-error --output "$RUNNER_TEMP/registry-final.json" --write-out '%{http_code}' 'https://registry.npmjs.org/@fiberlatch%2fpostgres-store/0.1.1')
+          code=$(curl --silent --show-error --output "$RUNNER_TEMP/registry-final.json" --write-out '%{http_code}' 'https://registry.npmjs.org/@fiberlatch%2fpostgres-store/0.2.0')
           test "$code" = 404
       - name: Publish fixed package once with npm Trusted Publishing
         working-directory: packages/postgres-store
