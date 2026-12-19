@@ -26,12 +26,12 @@ The package supports Node.js `>=22.12.0`. It is native ESM, with supported
 CommonJS package-root usage through Node's `require(esm)` behavior. There is no
 browser runtime.
 
-`@fiberlatch/access@0.1.1` remains the database-neutral core. For PostgreSQL,
-the optional `@fiberlatch/postgres-store@0.1.0` companion implements its existing
-`AccessReceiptStore` persistence/consumption boundary:
+The release candidates are `@fiberlatch/access@0.1.2` and
+`@fiberlatch/postgres-store@0.2.0`. The PostgreSQL companion implements the
+existing `AccessReceiptStore` boundary and adds recoverable operation admission:
 
 ```sh
-npm install @fiberlatch/access@0.1.1 @fiberlatch/postgres-store@0.1.0
+npm install @fiberlatch/access@0.1.2 @fiberlatch/postgres-store@0.2.0
 ```
 
 See the [PostgreSQL store guide](packages/postgres-store/README.md) for explicit
