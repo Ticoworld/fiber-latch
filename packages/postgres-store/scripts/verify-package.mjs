@@ -41,13 +41,13 @@ try {
   mkdirSync(consumer);
   const [packed] = JSON.parse(npm(['pack', '--json', '--pack-destination', packDir], packageDir));
   assert.equal(packed.name, '@fiberlatch/postgres-store');
-  assert.equal(packed.version, '0.2.0');
+  assert.equal(packed.version, '0.3.0');
   const archive = path.join(packDir, packed.filename);
   const accessDir = path.join(packageDir, '..', 'access');
   const [packedAccess] = JSON.parse(npm(['pack', '--json', '--pack-destination', packDir], accessDir));
   const accessArchive = path.join(packDir, packedAccess.filename);
   within(packDir, archive);
-  const expected = ['LICENSE', 'README.md', 'dist/index.d.ts', 'dist/index.js', 'package.json', 'sql/001_access_receipts.sql'];
+  const expected = ['LICENSE', 'README.md', 'dist/index.d.ts', 'dist/index.js', 'package.json', 'sql/001_access_receipts.sql', 'sql/002_operation_outbox.sql', 'sql/003_usage_grants.sql'];
   const actual = run('tar', ['-tzf', archive], packDir).trim().split(/\r?\n/)
     .map(name => name.replace(/^package\//, '')).sort();
   assert.deepEqual(actual, expected);
@@ -60,7 +60,7 @@ try {
   assert(!lstatSync(installed).isSymbolicLink(), 'Tarball must not resolve through a workspace link');
   const metadata = JSON.parse(readFileSync(path.join(installed, 'package.json'), 'utf8'));
   assert.deepEqual(metadata.dependencies ?? {}, {});
-  assert.deepEqual(metadata.peerDependencies, { '@fiberlatch/access': '^0.1.1' });
+  assert.deepEqual(metadata.peerDependencies, { '@fiberlatch/access': '^0.1.1 || ^0.2.0' });
   const lock = JSON.parse(readFileSync(path.join(consumer, 'package-lock.json'), 'utf8'));
   assert.deepEqual(Object.keys(lock.packages).filter(key => key).sort(), [
     'node_modules/@fiberlatch/access', 'node_modules/@fiberlatch/postgres-store',
@@ -71,6 +71,10 @@ try {
   }
   assert.equal(readFileSync(path.join(installed, 'sql/001_access_receipts.sql'), 'utf8'),
     readFileSync(path.join(packageDir, 'sql/001_access_receipts.sql'), 'utf8'));
+  assert.equal(readFileSync(path.join(installed, 'sql/002_operation_outbox.sql'), 'utf8'),
+    readFileSync(path.join(packageDir, 'sql/002_operation_outbox.sql'), 'utf8'));
+  assert.equal(readFileSync(path.join(installed, 'sql/003_usage_grants.sql'), 'utf8'),
+    readFileSync(path.join(packageDir, 'sql/003_usage_grants.sql'), 'utf8'));
   console.log(run(process.execPath, ['runtime.mjs'], consumer).trim());
 
   // Install consumer-owned tools/driver only after testing the runtime-only graph.

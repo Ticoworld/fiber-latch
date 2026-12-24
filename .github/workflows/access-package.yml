@@ -90,6 +90,7 @@ jobs:
       PGPORT: "5432"
       FL03_DATABASE_URL: postgres://postgres:recovery-fixture@127.0.0.1:5432/paid_reports
       FL04_DATABASE_URL: postgres://postgres:recovery-fixture@127.0.0.1:5432/archive_exports
+      FL_TESTNET_DATABASE_URL: postgres://postgres:recovery-fixture@127.0.0.1:5432/lifecycle
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -108,6 +109,7 @@ jobs:
           try {
             await client.query('CREATE DATABASE paid_reports');
             await client.query('CREATE DATABASE archive_exports');
+            await client.query('CREATE DATABASE lifecycle');
           } finally {
             await client.end();
           }
@@ -115,3 +117,5 @@ jobs:
       - run: node examples/paid-reports/acceptance.mjs
       - run: node --test examples/paid-reports/fiber.test.mjs
       - run: node examples/archive-exports/acceptance.mjs
+      - run: node packages/postgres-store/test/outbox-real.mjs
+      - run: node packages/postgres-store/test/usage-real.mjs
