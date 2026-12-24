@@ -1,6 +1,6 @@
 {
   "name": "@fiberlatch/postgres-store",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "A PostgreSQL AccessReceiptStore for FiberLatch bounded receipt redemption.",
   "license": "ISC",
@@ -23,22 +23,26 @@
       "require": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./sql/001_access_receipts.sql": "./sql/001_access_receipts.sql"
+    "./sql/001_access_receipts.sql": "./sql/001_access_receipts.sql",
+    "./sql/002_operation_outbox.sql": "./sql/002_operation_outbox.sql",
+    "./sql/003_usage_grants.sql": "./sql/003_usage_grants.sql"
   },
   "sideEffects": false,
-  "files": ["dist/index.js", "dist/index.d.ts", "sql/001_access_receipts.sql", "README.md", "LICENSE"],
+  "files": ["dist/index.js", "dist/index.d.ts", "sql/001_access_receipts.sql", "sql/002_operation_outbox.sql", "sql/003_usage_grants.sql", "README.md", "LICENSE"],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepack": "npm run build",
     "check": "tsc -p tsconfig.test.json",
     "test": "node scripts/verify-package.mjs",
     "test:neon": "tsx test/neon.ts",
+    "test:outbox:real": "npm run build && node test/outbox-real.mjs",
+    "test:usage:real": "npm run build && node test/usage-real.mjs",
     "test:distribution:neon": "node scripts/verify-package.mjs --neon",
     "db:check": "node scripts/database.mjs check",
     "db:apply": "node scripts/database.mjs apply"
   },
   "engines": { "node": ">=22.12.0" },
-  "peerDependencies": { "@fiberlatch/access": "^0.1.1" },
+  "peerDependencies": { "@fiberlatch/access": "^0.1.1 || ^0.2.0" },
   "devDependencies": {
     "@types/node": "22.19.19",
     "@types/pg": "8.20.0",

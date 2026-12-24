@@ -7,6 +7,9 @@ integration guide. Grant delivery and final acceptance are complete; see the
 reproduce reviewer evidence, not required package setup. The historical backend
 path is kept separate from the reusable package path.
 
+For a native Fiber payment and durable fulfillment, follow the
+[testnet lifecycle guide](docs/lifecycle-testnet.md).
+
 ## 1. FiberLatch Access review path
 
 ### Supported environment
@@ -31,7 +34,7 @@ clean installation remains an explicit reviewer step.
 
 Expected evidence from the current committed baseline:
 
-- 235 `@fiberlatch/access` package tests
+- Access package unit tests
 - 57 historical backend tests
 - 12 paid-resource example tests
 - package build
@@ -151,3 +154,17 @@ FIBER_CLIENT_MODE=real FIBER_NETWORK=testnet FIBER_RPC_URL=<node url> FIBER_MANU
 See [`docs/live-fiber-verification-blocker.md`](docs/live-fiber-verification-blocker.md)
 for the historical proof boundary and remaining limits. Do not treat this
 backend proof as the paid-resource example's payment evidence.
+
+## 0. Release-candidate qualification
+
+The reproducible local qualification path uses OffCKB, so it does not depend on a public faucet or historical node credentials.
+
+```sh
+npm install -g @offckb/cli
+offckb node --fiber --daemon
+offckb fiber status --json
+npm run test:outbox:real --workspace @fiberlatch/postgres-store
+npm run test:usage:real --workspace @fiberlatch/postgres-store
+```
+
+Use a channel above the peer settlement reserve and confirm usable balances before paying an invoice. See [the release-candidate mainnet plan](docs/mainnet-qualification-plan-rc.md).

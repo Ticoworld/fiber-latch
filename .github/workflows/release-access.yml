@@ -1,4 +1,4 @@
-name: Release access (disabled pending review)
+name: Release access
 on:
   workflow_dispatch:
     inputs:
@@ -11,7 +11,7 @@ on:
         required: true
         type: string
       confirmation:
-        description: Type RELEASE @fiberlatch/access 0.1.2 to confirm
+        description: Type RELEASE @fiberlatch/access 0.2.0 to confirm
         required: true
         type: string
 permissions:
@@ -37,13 +37,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$INPUT_VERSION" = '0.1.2'
-          test "$INPUT_CONFIRMATION" = 'RELEASE @fiberlatch/access 0.1.2'
+          test "$INPUT_VERSION" = '0.2.0'
+          test "$INPUT_CONFIRMATION" = 'RELEASE @fiberlatch/access 0.2.0'
           [[ "$INPUT_SHA" =~ ^[0-9a-f]{40}$ ]]
-          test "$GITHUB_REF" = 'refs/tags/access-v0.1.2'
+          test "$GITHUB_REF" = 'refs/tags/access-v0.2.0'
           test "$GITHUB_SHA" = "$INPUT_SHA"
           test "$(git rev-parse HEAD)" = "$INPUT_SHA"
-          test "$(git rev-parse 'access-v0.1.2^{commit}')" = "$INPUT_SHA"
+          test "$(git rev-parse 'access-v0.2.0^{commit}')" = "$INPUT_SHA"
           git fetch origin master
           git merge-base --is-ancestor "$INPUT_SHA" origin/master
           test "$(node -p "require('./packages/access/package.json').name")" = '@fiberlatch/access'
@@ -54,7 +54,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          code=$(curl --silent --show-error --output "$RUNNER_TEMP/registry.json" --write-out '%{http_code}' 'https://registry.npmjs.org/@fiberlatch%2faccess/0.1.2')
+          code=$(curl --silent --show-error --output "$RUNNER_TEMP/registry.json" --write-out '%{http_code}' 'https://registry.npmjs.org/@fiberlatch%2faccess/0.2.0')
           test "$code" = 404
       - run: npm install --global npm@11.7.0
       - run: npm ci
@@ -89,7 +89,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          code=$(curl --silent --show-error --output "$RUNNER_TEMP/registry-final.json" --write-out '%{http_code}' 'https://registry.npmjs.org/@fiberlatch%2faccess/0.1.2')
+          code=$(curl --silent --show-error --output "$RUNNER_TEMP/registry-final.json" --write-out '%{http_code}' 'https://registry.npmjs.org/@fiberlatch%2faccess/0.2.0')
           test "$code" = 404
       - name: Publish fixed package once with npm Trusted Publishing
         working-directory: packages/access

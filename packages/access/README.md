@@ -196,7 +196,20 @@ The package-root type surface includes `AccessReceiptJwk`,
 `AccessReceiptVerifier`, `RedeemAccessReceiptInput`,
 `AccessReceiptRedemptionResult`, `AccessReceiptValidationIssue`,
 `AccessReceiptConfigurationIssue`, and
-`AccessReceiptConsumptionDenialReason`.
+`AccessReceiptConsumptionDenialReason`, `AccessReceiptEntitlementStore`,
+`IssueAccessReceiptInput`, and `IssueAccessReceiptResult`.
+
+`issueAccessReceipt` provides the reusable idempotent issuance boundary. The
+store's `createIfAbsent` operation must use one durable uniqueness constraint
+and return the persisted winner when a concurrent delivery loses. The helper
+signs only that persisted authority.
+
+`buildPaymentChallenge` and `paymentRequiredResponse` provide a provider-neutral
+HTTP 402 quote envelope. Set `scheme` to `fiber` or `custom`, and let a host
+adapter verify the resulting payment before calling issuance. This is an HTTP
+402 envelope, not an x402 implementation. x402 requires its own payment
+headers, payload schema, network identifiers, and facilitator semantics. A
+challenge is never treated as payment proof.
 
 ### Issuance order
 

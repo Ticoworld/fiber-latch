@@ -26,16 +26,17 @@ The package supports Node.js `>=22.12.0`. It is native ESM, with supported
 CommonJS package-root usage through Node's `require(esm)` behavior. There is no
 browser runtime.
 
-The release candidates are `@fiberlatch/access@0.1.2` and
-`@fiberlatch/postgres-store@0.2.0`. The PostgreSQL companion implements the
-existing `AccessReceiptStore` boundary and adds recoverable operation admission:
+Access 0.2.0 adds idempotent issuance, payment quotes and variable-unit accounting.
+PostgreSQL Store 0.3.0 adds durable usage debits and worker leases for recoverable
+delivery.
 
 ```sh
-npm install @fiberlatch/access@0.1.2 @fiberlatch/postgres-store@0.2.0
+npm install @fiberlatch/access@0.2.0 @fiberlatch/postgres-store@0.3.0
 ```
 
-See the [PostgreSQL store guide](packages/postgres-store/README.md) for explicit
-schema setup, a caller-owned query executor, and a minimal redemption example.
+See the [PostgreSQL store guide](packages/postgres-store/README.md) for schema
+setup and [testnet qualification](docs/lifecycle-testnet.md) for the integrated
+example and a reproducible run.
 
 ## Why use FiberLatch?
 

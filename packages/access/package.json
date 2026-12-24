@@ -1,6 +1,6 @@
 {
   "name": "@fiberlatch/access",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "FiberLatch Access package for signing, verifying, binding, and redeeming host-issued access receipts.",
   "license": "ISC",
   "publishConfig": {

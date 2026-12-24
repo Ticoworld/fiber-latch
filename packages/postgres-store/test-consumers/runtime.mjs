@@ -8,7 +8,11 @@ assert.deepEqual(Object.keys(companion), [
   'PostgresOperationCommitUnknownError',
   'PostgresOperationConflictError',
   'admitPostgresOperation',
+  'claimPostgresOutboxOperation',
+  'completePostgresOutboxOperation',
+  'consumePostgresUsage',
   'createPostgresAccessReceiptStore',
+  'retryPostgresOutboxOperation',
 ]);
 const require = createRequire(import.meta.url);
 for (const name of Object.keys(companion)) {
@@ -19,6 +23,9 @@ assert.throws(() => require.resolve('@fiberlatch/postgres-store/dist/index.js'),
 const schema = readFileSync(new URL(import.meta.resolve(
   '@fiberlatch/postgres-store/sql/001_access_receipts.sql')), 'utf8');
 assert(schema.includes('CREATE TABLE public.access_receipts'));
+const outboxSchema = readFileSync(new URL(import.meta.resolve(
+  '@fiberlatch/postgres-store/sql/002_operation_outbox.sql')), 'utf8');
+assert(outboxSchema.includes('CREATE TABLE public.operation_outbox'));
 const command = {
   jti: "packed-' OR true --", iss: 'issuer', sub: 'subject', aud: 'audience',
   intent_id: 'intent', resource_id: 'resource', policy_id: 'policy',
@@ -34,4 +41,4 @@ const store = companion.createPostgresAccessReceiptStore(async (sql, parameters)
 assert.deepEqual(await store.consume(command), { outcome: 'receipt_missing' });
 assert.equal(calls, 1);
 assert.equal(typeof redeemAccessReceipt, 'function');
-console.log('CLEAN RUNTIME: PASS (published access 0.1.2; ESM/synchronous require; exports; SQL resource; bound query)');
+console.log('CLEAN RUNTIME: PASS (packed Access; ESM/synchronous require; exports; SQL resource; bound query)');

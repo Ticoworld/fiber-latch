@@ -4,16 +4,24 @@ All entries describe what was proven or changed in each phase. Proof boundaries 
 
 ---
 
-## Release candidates (not published)
+## Access 0.2.0 and PostgreSQL Store 0.3.0
 
-- `@fiberlatch/access@0.1.2` updates Zod from 4.4.3 to 4.6.7 for GHSA-mrhx-c7xc-m3w5. Public APIs and receipt schema remain unchanged.
-- `@fiberlatch/postgres-store@0.1.1` widens its Access peer from exactly 0.1.1 to ^0.1.1 to allow the security patch. Store implementation and SQL are unchanged. Publish and qualify both packages together after approval.
+- Access adds idempotent entitlement issuance, HTTP 402 payment quotes and a
+  variable-unit debit evaluator.
+- PostgreSQL Store adds atomic usage debits and outbox dispatch with expiring,
+  attempt-scoped leases. Apply migrations 002 and 003 explicitly to enable
+  those features. Existing receipt claims, redemption APIs and migration 001
+  remain compatible.
+- [Fresh public CKB testnet qualification](docs/lifecycle-testnet.md) exercised
+  a real Fiber invoice through verified issuance, bounded usage and recoverable
+  dispatch.
 
-## Proposed release
+## Access 0.1.2 and PostgreSQL Store 0.2.0
 
-- `@fiberlatch/postgres-store@0.2.0` adds the public `admitPostgresOperation` helper and typed commit-ambiguity and retry-conflict errors. It preserves the existing `AccessReceiptStore` factory, SQL schema and backward-compatible callers. Publish it with `@fiberlatch/access@0.1.2` after the normal packed-consumer and CI checks.
-
----
+- Access updated Zod to 4.6.7 for GHSA-mrhx-c7xc-m3w5.
+- PostgreSQL Store added recoverable operation admission with typed
+  retry-conflict and commit-ambiguity errors and widened its Access peer range.
+- Both versions were published with npm provenance on 19 December 2026.
 
 ## @fiberlatch/postgres-store@0.1.0 - 2026-10-09
 

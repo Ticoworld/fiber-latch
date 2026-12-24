@@ -8,6 +8,9 @@ export { evaluateAccessReceiptBindings } from "./receipt-bindings.js";
 export { createAccessReceiptSigner } from "./receipt-signer.js";
 export { createAccessReceiptVerifier } from "./receipt-verifier.js";
 export { redeemAccessReceipt } from "./redeem-access-receipt.js";
+export { issueAccessReceipt } from "./issue-access-receipt.js";
+export { buildPaymentChallenge, paymentRequiredResponse } from "./payment-challenge.js";
+export { evaluateUsageDebit } from "./usage-accounting.js";
 export type { AccessReceiptConfigurationIssue } from "./errors.js";
 export type { AccessReceiptValidationIssue } from "./errors.js";
 export type {
@@ -30,6 +33,13 @@ export type {
   AccessReceiptStore,
 } from "./access-receipt-store.js";
 export type { AccessReceiptSigner } from "./receipt-signer.js";
+export type {
+  AccessReceiptEntitlementStore,
+  IssueAccessReceiptInput,
+  IssueAccessReceiptResult,
+} from "./issue-access-receipt.js";
+export type { PaymentChallenge, PaymentChallengeInput, PaymentChallengeScheme } from "./payment-challenge.js";
+export type { UsageGrant, UsageDebitResult } from "./usage-accounting.js";
 export type { AccessReceiptVerifier } from "./receipt-verifier.js";
 export type {
   AccessReceiptConsumptionDenialReason,
