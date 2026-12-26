@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FiberLatch JSON Inspector</title>
+<style>
+  body{font:1rem/1.55 system-ui,sans-serif;background:#f3f5ef;color:#152a23;margin:0}
+  main{max-width:46rem;margin:4rem auto;padding:0 1.3rem}
+  section{border-top:1px solid #aebeb1;padding:1.4rem 0}
+  h1{font-size:clamp(2rem,7vw,3.7rem);line-height:1.1;margin:.4rem 0}
+  label,output{display:block;margin:.7rem 0}
+  input,textarea,button{font:inherit;padding:.55rem;border:1px solid #697a6e;border-radius:.35rem}
+  input,textarea{box-sizing:border-box;width:100%;background:white}
+  button{background:#17473b;color:white;cursor:pointer;margin:.55rem .4rem .3rem 0}
+  button:disabled{opacity:.55;cursor:default}
+  pre{overflow:auto;background:#e2eadf;padding:1rem;border-radius:.35rem}
+</style>
+<main>
+  <p>FiberLatch</p>
+  <h1>JSON Inspector</h1>
+  <p>Inspect a JSON document’s structure, depth, field types and sizes. One 1 CKB Fiber mainnet purchase includes three inspections.</p>
+  <section>
+    <h2>Checkout</h2>
+    <p id="availability">Checkout is invite-only during the pilot.</p>
+    <form id="checkout">
+      <label for="invite">Pilot invitation</label>
+      <input id="invite" type="password" autocomplete="off" required>
+      <button>Check payment</button>
+    </form>
+    <div id="invoice-panel" hidden>
+      <label for="invoice">Pay this invoice in your Fiber wallet, then check payment again.</label>
+      <textarea id="invoice" rows="4" readonly></textarea>
+      <button id="copy" type="button">Copy invoice</button>
+    </div>
+    <output id="status" aria-live="polite"></output>
+  </section>
+  <section id="inspect-panel" hidden>
+    <h2>Inspect JSON</h2>
+    <p>Use a sample document. The inspection result keeps field paths and types for recovery.</p>
+    <form id="inspect">
+      <label for="payload">JSON document</label>
+      <textarea id="payload" rows="6" maxlength="16384" required></textarea>
+      <button id="inspect-button">Run inspection</button>
+    </form>
+    <pre id="result" hidden></pre>
+  </section>
+</main>
+<script src="/pilot-browser.js" defer></script>
+</html>

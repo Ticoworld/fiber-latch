@@ -1,0 +1,175 @@
+{
+  "chainChecks": [
+    {
+      "rpc": "https://mainnet.ckbapp.dev/",
+      "genesis": "0x92b197aa1fba0f63633922c61c92375c9c074a93e85963554f5499fe1450d0e5",
+      "transactions": [
+        {
+          "hash": "0x713408941d7e1890d82a065a661da41bcb5eeccce9a6c73af51aeecc639ba4b1",
+          "status": "committed",
+          "block": "0x145f4b3",
+          "outputsShannons": [
+            16301000000,
+            16101000000,
+            17497977080
+          ],
+          "inputs": [
+            {
+              "index": "0x1",
+              "tx_hash": "0x6ba1f7384c528862641e0cf62575808c515deafbd3bfacb5b441845f671d59f5"
+            }
+          ],
+          "returnLocksMatch": null
+        },
+        {
+          "hash": "0x6f5a0740029e11b88e3bbb0b7b298790ca061fb1a3e4720215b61ff9546a2405",
+          "status": "committed",
+          "block": "0x145f4be",
+          "outputsShannons": [
+            20200000000,
+            6100981440,
+            6100990160
+          ],
+          "inputs": [
+            {
+              "index": "0x0",
+              "tx_hash": "0x713408941d7e1890d82a065a661da41bcb5eeccce9a6c73af51aeecc639ba4b1"
+            },
+            {
+              "index": "0x1",
+              "tx_hash": "0x713408941d7e1890d82a065a661da41bcb5eeccce9a6c73af51aeecc639ba4b1"
+            }
+          ],
+          "returnLocksMatch": null
+        },
+        {
+          "hash": "0x4a20fee4321df7f8ffa634b1c0e8cf444ebbdbd68244a04444cb6d8d8f0578d2",
+          "status": "committed",
+          "block": "0x145f4d7",
+          "outputsShannons": [
+            10099978880,
+            10100000000
+          ],
+          "inputs": [
+            {
+              "index": "0x0",
+              "tx_hash": "0x6f5a0740029e11b88e3bbb0b7b298790ca061fb1a3e4720215b61ff9546a2405"
+            }
+          ],
+          "returnLocksMatch": true
+        },
+        {
+          "hash": "0x6186192e4e1c42f3bb13e9494057967bb6177e9af13fefac5a400bd1f766167b",
+          "status": "committed",
+          "block": "0x145f4e3",
+          "outputsShannons": [
+            12201951920
+          ],
+          "inputs": [
+            {
+              "index": "0x1",
+              "tx_hash": "0x6f5a0740029e11b88e3bbb0b7b298790ca061fb1a3e4720215b61ff9546a2405"
+            },
+            {
+              "index": "0x2",
+              "tx_hash": "0x6f5a0740029e11b88e3bbb0b7b298790ca061fb1a3e4720215b61ff9546a2405"
+            }
+          ],
+          "returnLocksMatch": true
+        }
+      ]
+    },
+    {
+      "rpc": "https://mainnet.ckb.dev/rpc",
+      "genesis": "0x92b197aa1fba0f63633922c61c92375c9c074a93e85963554f5499fe1450d0e5",
+      "transactions": [
+        {
+          "hash": "0x713408941d7e1890d82a065a661da41bcb5eeccce9a6c73af51aeecc639ba4b1",
+          "status": "committed",
+          "block": "0x145f4b3",
+          "outputsShannons": [
+            16301000000,
+            16101000000,
+            17497977080
+          ],
+          "inputs": [
+            {
+              "index": "0x1",
+              "tx_hash": "0x6ba1f7384c528862641e0cf62575808c515deafbd3bfacb5b441845f671d59f5"
+            }
+          ],
+          "returnLocksMatch": null
+        },
+        {
+          "hash": "0x6f5a0740029e11b88e3bbb0b7b298790ca061fb1a3e4720215b61ff9546a2405",
+          "status": "committed",
+          "block": "0x145f4be",
+          "outputsShannons": [
+            20200000000,
+            6100981440,
+            6100990160
+          ],
+          "inputs": [
+            {
+              "index": "0x0",
+              "tx_hash": "0x713408941d7e1890d82a065a661da41bcb5eeccce9a6c73af51aeecc639ba4b1"
+            },
+            {
+              "index": "0x1",
+              "tx_hash": "0x713408941d7e1890d82a065a661da41bcb5eeccce9a6c73af51aeecc639ba4b1"
+            }
+          ],
+          "returnLocksMatch": null
+        },
+        {
+          "hash": "0x4a20fee4321df7f8ffa634b1c0e8cf444ebbdbd68244a04444cb6d8d8f0578d2",
+          "status": "committed",
+          "block": "0x145f4d7",
+          "outputsShannons": [
+            10099978880,
+            10100000000
+          ],
+          "inputs": [
+            {
+              "index": "0x0",
+              "tx_hash": "0x6f5a0740029e11b88e3bbb0b7b298790ca061fb1a3e4720215b61ff9546a2405"
+            }
+          ],
+          "returnLocksMatch": true
+        },
+        {
+          "hash": "0x6186192e4e1c42f3bb13e9494057967bb6177e9af13fefac5a400bd1f766167b",
+          "status": "committed",
+          "block": "0x145f4e3",
+          "outputsShannons": [
+            12201951920
+          ],
+          "inputs": [
+            {
+              "index": "0x1",
+              "tx_hash": "0x6f5a0740029e11b88e3bbb0b7b298790ca061fb1a3e4720215b61ff9546a2405"
+            },
+            {
+              "index": "0x2",
+              "tx_hash": "0x6f5a0740029e11b88e3bbb0b7b298790ca061fb1a3e4720215b61ff9546a2405"
+            }
+          ],
+          "returnLocksMatch": true
+        }
+      ]
+    }
+  ],
+  "payerKey": "03a9b8f05eac08d051f86e1a855a625e82a3f054a96f4587def89eaefb26c716d2",
+  "merchantKey": "0391f74db581fa3ea7af97eeb676177ef1fc1dfadcd61e88d12a197acdc2bfedcc",
+  "fiberVersion": "0.10.1",
+  "fiberGenesis": "0x92b197aa1fba0f63633922c61c92375c9c074a93e85963554f5499fe1450d0e5",
+  "paymentHash": "0xa21235978847489b7c2288ddb5dcf45e92d300c819a26ed9a9f9870d6a58b780",
+  "payerStatus": "Success",
+  "feeShannons": 0,
+  "merchantStatus": "Paid",
+  "invoiceCurrency": "Fibb",
+  "invoiceAmountShannons": 100000000,
+  "invoicePayee": "0391f74db581fa3ea7af97eeb676177ef1fc1dfadcd61e88d12a197acdc2bfedcc",
+  "channelState": "Closed",
+  "closeFlags": "COOPERATIVE"
+}
