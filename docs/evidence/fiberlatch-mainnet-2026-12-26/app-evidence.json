@@ -1,0 +1,18 @@
+{
+  "checkout": 200,
+  "recoveredOperation": "dea63299-f3e2-4386-a145-a28685075f28",
+  "remaining": 0,
+  "admitted": 3,
+  "overBudgetDenied": true,
+  "retryConflictDenied": true,
+  "discardedResponseRecovered": true,
+  "postgres": {
+    "maxRedemptions": 3,
+    "completedResults": 3,
+    "receipts": 1,
+    "redemptions": 3,
+    "entitlements": 1,
+    "operations": 3
+  },
+  "scope": "Operator-observed HTTPS run and PostgreSQL readback"
+}

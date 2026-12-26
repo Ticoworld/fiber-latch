@@ -1,0 +1,1 @@
+{"name":"fiberlatch-mainnet-pilot","private":true,"type":"module","dependencies":{"@fiberlatch/access":"0.2.0","@fiberlatch/postgres-store":"0.3.0","pg":"8.23.1"}}
