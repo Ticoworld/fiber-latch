@@ -1,8 +1,8 @@
 # FiberLatch Quickstart
 
-New adopters should start with the
-[`packages/access/README.md`](packages/access/README.md) npm installation and
-integration guide. Grant delivery and final acceptance are complete; see the
+New adopters should start with the [runnable three-use quickstart](README.md#start-here-with-three-uses).
+The [Access package guide](packages/access/README.md) covers the full API.
+For the earlier grant acceptance results, see the
 [`final report`](docs/fiberlatch-access-final-report.md). The commands here
 reproduce reviewer evidence, not required package setup. The historical backend
 path is kept separate from the reusable package path.
