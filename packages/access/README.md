@@ -1,5 +1,9 @@
 # FiberLatch Access
 
+Already have a paid Node.js app? The [three-use PostgreSQL quickstart](https://github.com/Ticoworld/fiber-latch#start-here-with-three-uses)
+runs with the published packages. It shows where your verified order enters
+issuance and where your authenticated request enters redemption.
+
 FiberLatch Access is a small, framework-independent Node.js package for
 access receipts after a host application has already established payment or
 business trust. It validates claims, signs and verifies Ed25519 receipts,

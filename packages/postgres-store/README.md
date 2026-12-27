@@ -14,8 +14,51 @@ entitlements, deliver receipts, or decide the final protected response.
 
 ## Install
 
-`admitPostgresOperation` coordinates debit and durable operation creation.
-Existing installations can keep using the receipt-store factory and its schema.
+```sh
+npm install @fiberlatch/access@0.2.0 @fiberlatch/postgres-store@0.3.0
+```
+
+For local review, install the packed `.tgz` instead of the second package name.
+Node.js **22.12.0 or later** is required, matching the access package. The module
+is ESM, with synchronous `require()` supported on those Node versions. Use modern
+TypeScript with `NodeNext` resolution (or your application's bundler resolution).
+The SQL uses PostgreSQL's `MATERIALIZED` CTE syntax available from PostgreSQL 12;
+run a PostgreSQL version maintained by your database provider. Acceptance covers
+the recorded Neon server and integration executors, not every PostgreSQL release.
+
+The store has no runtime driver dependency. Install/configure `pg`, Neon, or
+another compatible executor in the host when needed. `@fiberlatch/access` versions `^0.1.1 || ^0.2.0`
+are the supported peer dependency. Access owns claims, crypto, bindings, redemption
+orchestration, and typed outcomes.
+
+For an end-to-end example, run the
+[three-use quickstart](https://github.com/Ticoworld/fiber-latch#start-here-with-three-uses).
+Basic receipt consumption requires only migration 001. Apply migration 002
+before using the operation outbox.
+
+## Admit a recoverable operation
+
+Use `admitPostgresOperation({ connect, fingerprint, lockGrant, findOperation,
+consume, insertOperation })` with `connect: () => pool.connect()` to provide a
+checked-out transaction client. It accepts either a plain SQL debit or the
+existing receipt store bound to that client. Use the same lock for every
+competing mutation of the authoritative grant. Keep a unique, scoped retry key
+in the operation table and persist the canonical input fingerprint with it.
+
+- `lockGrant` authenticates the request's scope against merchant state and
+  locks that grant. The host supplies the already-authenticated principal.
+- `findOperation` looks up the scoped retry key and enforces the replay policy.
+  Return `null` for a new operation and throw to deny an unauthorized replay.
+- `consume` enforces new-work rules and debits exactly one operation. Throw on
+  denial or database failure.
+- `insertOperation` persists the operation and returns its durable reference.
+
+The helper returns `{ status: "created" | "replayed", operation }` after commit
+and raises `PostgresOperationConflictError` for an authorized retry with
+different inputs. After `PostgresOperationCommitUnknownError`, recover with the
+same scope, retry key and fingerprint. The helper discards that connection and
+leaves the retry decision to the caller. Keep external work outside these
+callbacks and dispatch it only from a committed operation.
 
 Apply `sql/002_operation_outbox.sql` before using the outbox. Claiming assigns a
 lease and returns its attempt number. Pass that attempt back when completing or
@@ -49,47 +92,6 @@ if (operation) {
 Lease expiry makes a crashed worker recoverable. Worker ownership checks prevent
 a stale worker from completing a reclaimed operation. External calls still
 need their own idempotency key or provider-side reconciliation.
-
-```sh
-npm install @fiberlatch/access@0.2.0 @fiberlatch/postgres-store@0.3.0
-```
-
-For local review, install the packed `.tgz` instead of the second package name.
-Node.js **22.12.0 or later** is required, matching the access package. The module
-is ESM, with synchronous `require()` supported on those Node versions. Use modern
-TypeScript with `NodeNext` resolution (or your application's bundler resolution).
-The SQL uses PostgreSQL's `MATERIALIZED` CTE syntax available from PostgreSQL 12;
-run a PostgreSQL version maintained by your database provider. Acceptance covers
-the recorded Neon server and integration executors, not every PostgreSQL release.
-
-The store has no runtime driver dependency. Install/configure `pg`, Neon, or
-another compatible executor in the host when needed. `@fiberlatch/access` versions `^0.1.1 || ^0.2.0`
-are the supported peer dependency. Access owns claims, crypto, bindings, redemption
-orchestration, and typed outcomes.
-
-## Admit a recoverable operation
-
-Use `admitPostgresOperation({ connect, fingerprint, lockGrant, findOperation,
-consume, insertOperation })` with `connect: () => pool.connect()` to provide a
-checked-out transaction client. It accepts either a plain SQL debit or the
-existing receipt store bound to that client. Use the same lock for every
-competing mutation of the authoritative grant. Keep a unique, scoped retry key
-in the operation table and persist the canonical input fingerprint with it.
-
-- `lockGrant` authenticates the request's scope against merchant state and
-  locks that grant. The host supplies the already-authenticated principal.
-- `findOperation` looks up the scoped retry key and enforces the replay policy.
-  Return `null` for a new operation and throw to deny an unauthorized replay.
-- `consume` enforces new-work rules and debits exactly one operation. Throw on
-  denial or database failure.
-- `insertOperation` persists the operation and returns its durable reference.
-
-The helper returns `{ status: "created" | "replayed", operation }` after commit
-and raises `PostgresOperationConflictError` for an authorized retry with
-different inputs. After `PostgresOperationCommitUnknownError`, recover with the
-same scope, retry key and fingerprint. The helper discards that connection and
-leaves the retry decision to the caller. Keep external work outside these
-callbacks and dispatch it only from a committed operation.
 
 ## Case A: a new application
 

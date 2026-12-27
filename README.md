@@ -6,8 +6,57 @@ package, `@fiberlatch/access`, creates and checks receipts while your app keeps
 control of payment trust, storage, and the final decision to serve the
 resource.
 
-FiberLatch does not verify that a payment happened. Your app makes that
-decision first, then uses FiberLatch to issue and safely check access later.
+Your app verifies payment and binds it to the authenticated buyer and order
+before issuing access. A receipt is authorization to use a resource, not proof
+of payment.
+
+## Start here with three uses
+
+Use Node.js 22.12 or later and an empty local PostgreSQL database. From your
+Node.js project, install the published packages and the PostgreSQL driver:
+
+```sh
+npm install @fiberlatch/access@0.2.0 @fiberlatch/postgres-store@0.3.0 pg
+```
+
+Save [three-uses.mjs](examples/paid-reports/three-uses.mjs) as `three-uses.mjs`
+in that project. Set `DATABASE_URL` to the empty local database and run
+`node three-uses.mjs`. No server, wallet, or Fiber node is required. The demo
+uses a verified-order fixture and rolls back its schema and writes. It checks
+duplicate issuance, the wrong buyer, three allowed uses, and a denied fourth.
+
+In your app, apply the package schema through your migrations. Replace the
+fixture with your verified order, and supply durable signing keys. For paid
+access, verify settlement with your provider and match the merchant, network,
+asset, amount, order and purchaser. Uniquely assign the verified payment to the
+intended order before issuing. At redemption, use the authenticated user and
+trusted order and resource data. Serve only when the result is `success`. See the
+[integration responsibilities](#responsibility-boundary) below.
+
+## Do you need receipts?
+
+If one application authenticates every request and already has an entitlement
+row in PostgreSQL, start with an atomic counter. For example, given an existing
+row with three uses:
+
+```sql
+UPDATE entitlements
+SET remaining = remaining - 1
+WHERE id = $1 AND buyer_id = $2 AND resource_id = $3
+  AND remaining > 0 AND revoked_at IS NULL AND expires_at > clock_timestamp()
+RETURNING remaining;
+```
+
+Bind the values from trusted request and application context. One returned row
+admits one use, including the use that leaves zero. The host still needs
+create-once issuance and must handle failures or retries after a debit.
+
+FiberLatch is useful when a client needs to present a signed grant later,
+especially across service boundaries where the original order need not travel
+with the request. The packages standardize issuer, audience, buyer, resource and
+policy checks, typed denials, and atomic use recording. Signing keys and stored
+receipt authority add work. Durable result recovery is a separate choice and
+can be built around a plain SQL counter as well.
 
 The historical Fastify/Prisma service under `src/` is **not approved for
 operational paid-resource authorization**. Its payment-status lookup does not
@@ -137,9 +186,9 @@ validity, and bounded consumption while the host keeps the responsibilities abov
 
 ## Runnable example
 
-The [paid-resource example](examples/paid-resource) is the complete executable
-integration path. It demonstrates server-side demo data for a payment the app
-already trusts, receipt issuance, a protected-resource request, first-use
+The [paid-resource example](examples/paid-resource) demonstrates the native
+HTTP integration for a single use. It uses server-side demo data for a payment
+the app already trusts, receipt issuance, a protected-resource request, first-use
 success, replay denial, and the single-process atomic consume behavior of its
 demonstration store.
 
